@@ -314,12 +314,16 @@ const NOTICE_BODY =
   'PatientScribe (DigiFrontiers) cannot decrypt stored share content under our normal, ' +
   'published viewer protocol \u2014 and we cannot verify who opens a share: anyone with ' +
   'both the link and the code can open it. When you open this page we handle your IP ' +
-  'address and basic request data, kept briefly (up to 30 days) only to limit abuse and ' +
-  'keep the service working; the access code you type is sent to us only to check it and is ' +
-  "not kept (without it we can't show you the note); and each share link keeps a simple " +
-  'code-entry attempt counter while it exists \u2014 we use none of this for analytics, ' +
-  "advertising, or profiling, we don't set cookies, and nothing here is used to track you " +
-  'across other sites or pages. Questions: support@patientscribe.com.au. Full policy: ';
+  'address and basic request data, kept briefly (up to 30 days, in Australia; the page ' +
+  'itself is delivered from the United States, and we keep no log of requests for it) only ' +
+  'to limit abuse and keep the service working; the access code you type is sent to us only ' +
+  "to check it and is not kept (without it we can't show you the note); and each share " +
+  'keeps simple counters while it exists, including: the wrong codes entered, since the ' +
+  "last unlock and over the share's whole life (a correct code does not reset them), the " +
+  'code entries made in the current hour, and how many times the person who shared it has ' +
+  'unlocked the code \u2014 we use none of this for analytics, advertising, or profiling, ' +
+  "we don't set cookies, and nothing here is used to track you across other sites or pages. " +
+  'Questions: support@patientscribe.com.au. Full policy: ';
 
 /** The text of the link the notice ends on, transcribed the same way. */
 const POLICY_LINK_TEXT = 'patientscribe.com.au/privacy-policy';
