@@ -249,6 +249,7 @@ export const REQUIRED_TESTS = Object.freeze({
     'a report can outlive the page that sent it',
     'the report panel is the surface it is pinned to be, open and after its button is pressed',
     'the report panel reflows at twice and three times the text size on a phone, in whatever face the device has',
+    'the open notice shows its paragraphs apart, and reflows at twice and three times the text size on a phone',
   ]),
   // The half of the release check that needs a browser. Neither of these can be
   // reached from a socket: what a browsing context is left holding after a page

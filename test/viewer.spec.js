@@ -305,25 +305,23 @@ const PANEL_DONE = 'Thank you. You can close this page.';
  * transcriptions is a wording every check here agrees with, and the escapes do
  * not change that.
  *
- * The trailing space after the last colon is part of the string: the sentence
- * carries on into the link that follows it, and a transcription that tidied the
- * space away would be a different sentence.
+ * The trailing space after the last colon is part of the string: the last
+ * sentence carries on into the link that follows it, and a transcription that
+ * tidied the space away would be a different sentence.
  */
 const NOTICE_BODY =
-  'This page shows you an encrypted note shared with you through PatientScribe. ' +
-  'PatientScribe (DigiFrontiers) cannot decrypt stored share content under our normal, ' +
-  'published viewer protocol \u2014 and we cannot verify who opens a share: anyone with ' +
-  'both the link and the code can open it. When you open this page we handle your IP ' +
-  'address and basic request data, kept briefly (up to 30 days, in Australia; the page ' +
-  'itself is delivered from the United States, and we keep no log of requests for it) only ' +
-  'to limit abuse and keep the service working; the access code you type is sent to us only ' +
-  "to check it and is not kept (without it we can't show you the note); and each share " +
-  'keeps simple counters while it exists, including: the wrong codes entered, since the ' +
-  "last unlock and over the share's whole life (a correct code does not reset them), the " +
-  'code entries made in the current hour, and how many times the person who shared it has ' +
-  'unlocked the code \u2014 we use none of this for analytics, advertising, or profiling, ' +
-  "we don't set cookies, and nothing here is used to track you across other sites or pages. " +
-  'Questions: support@patientscribe.com.au. Full policy: ';
+  'The encrypted note is stored in Australia and sent from there to your browser. ' +
+  'Neither PatientScribe Pty Ltd nor DigiFrontiers, which runs the servers, can decrypt ' +
+  'stored share content under our normal, published viewer protocol. Anyone with the ' +
+  'link and the code can open the note while the link works.\n\n' +
+  'The web page itself, without the note, comes from the United States. To deliver it, ' +
+  'Amazon Web Services handles your internet (IP) address there.\n\n' +
+  'When you enter the code or turn the link off, our servers in Australia log your IP ' +
+  'address, the time and the result. We also count code attempts. We use these to run ' +
+  'the service and limit misuse. We check the code without storing it. Without the ' +
+  "code, we can't show you the note.\n\n" +
+  'Questions: support@patientscribe.com.au. Our privacy policy covers access to your ' +
+  'information, corrections and complaints: ';
 
 /** The text of the link the notice ends on, transcribed the same way. */
 const POLICY_LINK_TEXT = 'patientscribe.com.au/privacy-policy';
@@ -332,8 +330,9 @@ const POLICY_LINK_TEXT = 'patientscribe.com.au/privacy-policy';
  * And what the notice ends with, after the link: the sentence's full stop.
  *
  * One character, and it is here for the same reason the other two are. The
- * notice is one sentence assembled out of three spans, and a span nothing reads
- * is a span anything can be written into — this one was the span nothing read.
+ * notice's last sentence is assembled out of three spans, and a span nothing
+ * reads is a span anything can be written into — this one was the span nothing
+ * read.
  */
 const NOTICE_TAIL = '.';
 
@@ -878,8 +877,8 @@ function imperceptible(page, ids) {
  * which is a comparison that passes whatever the notice says.
  *
  * The whole of it, from the element that holds all of it, and that is the point
- * of reading it this way rather than span by span. The notice is one sentence
- * written into three elements, and a reading that names two of them says nothing
+ * of reading it this way rather than span by span. The notice is written into
+ * three elements, and a reading that names two of them says nothing
  * at all about the third: a sentence appended to the span that was not named
  * reached a recipient with every check in this repository green. Comparing what
  * the paragraph says closes that for the span that was missed and for any span
@@ -4539,6 +4538,169 @@ test('the report panel reflows at twice and three times the text size on a phone
   process.stdout.write(`${[tally, ...allowedBreaks.map((one) => `  ${one}`)].join('\n')}\n`);
   test.info().annotations.push({ type: 'breaks allowed in the panel', description: String(allowedBreaks.length) });
 
+  expect(seen.errors).toEqual([]);
+  expect(seen.all).toEqual([]);
+});
+
+test('the open notice shows its paragraphs apart, and reflows at twice and three times the text size on a phone', async ({
+  page,
+  baseURL,
+}) => {
+  // The notice's lead is written in paragraphs, and only the stylesheet shows
+  // them as paragraphs: without it the line feeds fold into spaces and the
+  // notice reads as one block. So the open notice is read as laid out, from the
+  // lines its text sits on, and each paragraph is required to start on a line of
+  // its own, with an empty line's worth of space above it.
+  //
+  // And it is read at the sizes the report panel is, in the page's own face and
+  // in Verdana: the page does not scroll sideways, the notice and its link are
+  // on the screen, and no line of the notice runs past the sides of the
+  // paragraph that holds it. A word wider than its line (the address, the
+  // policy's address) may break, and nothing here asks otherwise.
+  const seen = watch(page, baseURL);
+  const asked = traffic.get(page)?.asked ?? [];
+
+  // Every paragraph of the lead as the lines it sits on, by where each line's
+  // text starts and its top, read with ranges over the lead's one text node.
+  const readParagraphs = () =>
+    page.evaluate(() => {
+      const inPage = /** @type {Record<string, any>} */ (/** @type {unknown} */ (globalThis));
+      const document = inPage['document'];
+      const text = document.getElementById('notice-lead').firstChild;
+      const spelled = String(text.data);
+      const left = Number(document.getElementById('notice-body').getBoundingClientRect().left);
+      /** @type {{ tops: number[], startsAt: number }[]} */
+      const paragraphs = [];
+      let from = 0;
+      for (const part of spelled.split('\n\n')) {
+        const range = document.createRange();
+        range.setStart(text, from);
+        range.setEnd(text, from + part.length);
+        const boxes = Array.from(range.getClientRects()).filter(
+          (/** @type {any} */ box) => Number(box.width) > 0 && Number(box.height) > 0,
+        );
+        /** @type {number[]} */
+        const tops = [];
+        for (const box of boxes) {
+          const top = Number(/** @type {any} */ (box).top);
+          if (!tops.some((one) => Math.abs(one - top) < 1)) {
+            tops.push(top);
+          }
+        }
+        tops.sort((a, b) => a - b);
+        const first = /** @type {any} */ (boxes[0]);
+        paragraphs.push({ tops, startsAt: first === undefined ? Number.NaN : Number(first.left) - left });
+        from += part.length + 2;
+      }
+      return paragraphs;
+    });
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openLink(page, fragmentFor(named));
+  const loaded = asked.length;
+  await openTheNotice(page);
+  const paragraphs = await readParagraphs();
+  expect(asked.slice(loaded), 'the page asked for something while the notice was read at 375px').toEqual([]);
+  expect(paragraphs.length, 'the lead is not in the four paragraphs it was written in').toBe(4);
+
+  // The distance from one line to the next inside a paragraph, at its widest.
+  const within = Math.max(
+    0,
+    ...paragraphs.flatMap(({ tops }) => tops.slice(1).map((top, at) => top - (tops[at] ?? top))),
+  );
+  expect(within, 'no paragraph of the notice runs to two lines at 375px, so there is no line height to read').toBeGreaterThan(0);
+  /** @type {string[]} */
+  const together = [];
+  paragraphs.slice(1).forEach(({ tops, startsAt }, at) => {
+    const before = paragraphs[at]?.tops ?? [];
+    const gap = (tops[0] ?? Number.NaN) - (before[before.length - 1] ?? Number.NaN);
+    if (!(gap >= within * 1.5) || !(Math.abs(startsAt) <= 0.5)) {
+      together.push(
+        `paragraph ${at + 2} starts ${startsAt.toFixed(2)}px in from the side, ${gap.toFixed(2)}px below the last line of the one before, against ${within.toFixed(2)}px between two lines inside a paragraph`,
+      );
+    }
+  });
+  expect(together, 'the notice does not show its paragraphs apart at 375px').toEqual([]);
+  await page.locator('#notice-summary').click();
+
+  // The page, the notice and its link, and every line of the notice's text.
+  const readReflow = () =>
+    page.evaluate(() => {
+      const inPage = /** @type {Record<string, any>} */ (/** @type {unknown} */ (globalThis));
+      const document = inPage['document'];
+      const root = document.documentElement;
+      const width = Number(root.clientWidth);
+      /** @type {string[]} */
+      const noBox = [];
+      /** @type {string[]} */
+      const outOfView = [];
+      for (const id of ['notice-body', 'policy-link']) {
+        const box = document.getElementById(id).getBoundingClientRect();
+        if (!(Number(box.width) > 0 && Number(box.height) > 0)) {
+          noBox.push(id);
+        } else if (Number(box.left) < -0.5 || Number(box.right) > width + 0.5) {
+          outOfView.push(`${id}: ${Number(box.left).toFixed(2)} to ${Number(box.right).toFixed(2)} in ${width}`);
+        }
+      }
+      const body = document.getElementById('notice-body');
+      const sides = body.getBoundingClientRect();
+      /** @type {string[]} */
+      const pastTheSides = [];
+      const walker = document.createTreeWalker(body, 4);
+      for (let text = walker.nextNode(); text !== null; text = walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        for (const line of Array.from(range.getClientRects())) {
+          const one = /** @type {any} */ (line);
+          if (Number(one.width) > 0 && (Number(one.left) < Number(sides.left) - 0.5 || Number(one.right) > Number(sides.right) + 0.5)) {
+            pastTheSides.push(
+              `${Number(one.left).toFixed(2)} to ${Number(one.right).toFixed(2)} in a paragraph from ${Number(sides.left).toFixed(2)} to ${Number(sides.right).toFixed(2)}`,
+            );
+          }
+        }
+      }
+      return { sideways: Number(root.scrollWidth) - width, noBox, outOfView, pastTheSides };
+    });
+
+  /** @type {[number, number, string][]} */
+  const settings = [
+    [402, 874, '300%'],
+    [375, 812, '300%'],
+    [320, 640, '300%'],
+    [402, 874, '200%'],
+    [375, 812, '200%'],
+    [320, 640, '200%'],
+    [640, 512, '200%'],
+  ];
+  for (const [face, family] of [
+    ['the face the page names', ''],
+    ['Verdana', 'Verdana, sans-serif'],
+  ]) {
+    for (const [width, height, size] of settings) {
+      const where = `at ${width}px with the text at ${size}, in ${face}`;
+      await page.setViewportSize({ width, height });
+      await openLink(page, fragmentFor(named));
+      const before = asked.length;
+      await page.evaluate(
+        ([textSize, faces]) => {
+          const inPage = /** @type {Record<string, any>} */ (/** @type {unknown} */ (globalThis));
+          inPage['document'].documentElement.style.fontSize = String(textSize);
+          inPage['document'].body.style.fontFamily = String(faces);
+        },
+        [size, family],
+      );
+      await openTheNotice(page);
+      const read = await readReflow();
+      expect(asked.slice(before), `the page asked for something while the notice was read ${where}`).toEqual([]);
+      expect(read.sideways, `the page scrolls sideways ${where}`).toBeLessThanOrEqual(0);
+      expect(read.noBox, `these have no box ${where}`).toEqual([]);
+      expect(read.outOfView, `these leave the window ${where}`).toEqual([]);
+      expect(read.pastTheSides, `these lines of the notice run past its sides ${where}`).toEqual([]);
+    }
+  }
+
+  const api = [shareOpenAt(baseURL), shareReportAt(baseURL)];
+  expect(asked.filter((url) => api.includes(url)), 'the page asked the share API for something').toEqual([]);
   expect(seen.errors).toEqual([]);
   expect(seen.all).toEqual([]);
 });

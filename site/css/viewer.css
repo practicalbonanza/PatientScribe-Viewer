@@ -493,6 +493,14 @@ svg {
   line-height: 1.6;
 }
 
+/*
+ * The notice's lead is written in paragraphs with an empty line between them,
+ * and its line feeds are kept so that they show as paragraphs.
+ */
+#notice-lead {
+  white-space: pre-line;
+}
+
 #report {
   margin-top: 1rem;
   padding: 0.25rem 0;

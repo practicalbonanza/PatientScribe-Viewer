@@ -131,6 +131,8 @@ export const COPY = Object.freeze({
   /**
    * The collection notice: its heading, which is also what the closed notice
    * shows, then the body in two pieces around the link to the full policy.
+   * The lead is in paragraphs, set apart by an empty line, and the stylesheet
+   * is what shows them apart.
    *
    * The claim about decryption is made once, in these words, and is not
    * restated anywhere in this viewer. It is scoped on purpose — to stored share
@@ -138,7 +140,13 @@ export const COPY = Object.freeze({
    * sentence would be a claim this design does not support.
    */
   noticeSummary: `Your privacy on this page`,
-  noticeLead: `This page shows you an encrypted note shared with you through PatientScribe. PatientScribe (DigiFrontiers) cannot decrypt stored share content under our normal, published viewer protocol — and we cannot verify who opens a share: anyone with both the link and the code can open it. When you open this page we handle your IP address and basic request data, kept briefly (up to 30 days, in Australia; the page itself is delivered from the United States, and we keep no log of requests for it) only to limit abuse and keep the service working; the access code you type is sent to us only to check it and is not kept (without it we can't show you the note); and each share keeps simple counters while it exists, including: the wrong codes entered, since the last unlock and over the share's whole life (a correct code does not reset them), the code entries made in the current hour, and how many times the person who shared it has unlocked the code — we use none of this for analytics, advertising, or profiling, we don't set cookies, and nothing here is used to track you across other sites or pages. Questions: support@patientscribe.com.au. Full policy: `,
+  noticeLead: `The encrypted note is stored in Australia and sent from there to your browser. Neither PatientScribe Pty Ltd nor DigiFrontiers, which runs the servers, can decrypt stored share content under our normal, published viewer protocol. Anyone with the link and the code can open the note while the link works.
+
+The web page itself, without the note, comes from the United States. To deliver it, Amazon Web Services handles your internet (IP) address there.
+
+When you enter the code or turn the link off, our servers in Australia log your IP address, the time and the result. We also count code attempts. We use these to run the service and limit misuse. We check the code without storing it. Without the code, we can't show you the note.
+
+Questions: support@patientscribe.com.au. Our privacy policy covers access to your information, corrections and complaints: `,
   policyLinkText: `patientscribe.com.au/privacy-policy`,
   noticeTail: `.`,
 });

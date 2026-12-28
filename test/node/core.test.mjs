@@ -705,6 +705,7 @@ test('the browser path is invoked through the runner that fails closed, and both
       'the line a code that did not match earns is a status region, and the focus is back in the field',
       'the line the button in the report panel leaves is the same whatever happens to the request',
       'the link is out of the address bar before anything is sent, and nothing sent carries it',
+      'the open notice shows its paragraphs apart, and reflows at twice and three times the text size on a phone',
       'the page asks not to be translated, and the browser bar is the colour of the page',
       'the page reflows at a narrow width and at twice the text size',
       'the report panel can be worked from the keyboard, and each control is named by its own words',
@@ -1369,7 +1370,7 @@ test('the copy the viewer ships is the copy that was agreed', () => {
     'Turn this link off',
     'Thank you. You can close this page.',
     'Your privacy on this page',
-    'This page shows you an encrypted note shared with you through PatientScribe. PatientScribe (DigiFrontiers) cannot decrypt stored share content under our normal, published viewer protocol \u2014 and we cannot verify who opens a share: anyone with both the link and the code can open it. When you open this page we handle your IP address and basic request data, kept briefly (up to 30 days, in Australia; the page itself is delivered from the United States, and we keep no log of requests for it) only to limit abuse and keep the service working; the access code you type is sent to us only to check it and is not kept (without it we can\'t show you the note); and each share keeps simple counters while it exists, including: the wrong codes entered, since the last unlock and over the share\'s whole life (a correct code does not reset them), the code entries made in the current hour, and how many times the person who shared it has unlocked the code \u2014 we use none of this for analytics, advertising, or profiling, we don\'t set cookies, and nothing here is used to track you across other sites or pages. Questions: support@patientscribe.com.au. Full policy: ',
+    'The encrypted note is stored in Australia and sent from there to your browser. Neither PatientScribe Pty Ltd nor DigiFrontiers, which runs the servers, can decrypt stored share content under our normal, published viewer protocol. Anyone with the link and the code can open the note while the link works.\n\nThe web page itself, without the note, comes from the United States. To deliver it, Amazon Web Services handles your internet (IP) address there.\n\nWhen you enter the code or turn the link off, our servers in Australia log your IP address, the time and the result. We also count code attempts. We use these to run the service and limit misuse. We check the code without storing it. Without the code, we can\'t show you the note.\n\nQuestions: support@patientscribe.com.au. Our privacy policy covers access to your information, corrections and complaints: ',
     'patientscribe.com.au/privacy-policy',
     '.',
   ];
@@ -1444,7 +1445,7 @@ test('the copy the viewer ships is the copy that was agreed', () => {
   assert.equal(noticeSummary, 'Your privacy on this page', 'the notice\'s heading is not the agreed heading');
   assert.equal(
     `${noticeLead}${policyLinkText}${noticeTail}`,
-    'This page shows you an encrypted note shared with you through PatientScribe. PatientScribe (DigiFrontiers) cannot decrypt stored share content under our normal, published viewer protocol \u2014 and we cannot verify who opens a share: anyone with both the link and the code can open it. When you open this page we handle your IP address and basic request data, kept briefly (up to 30 days, in Australia; the page itself is delivered from the United States, and we keep no log of requests for it) only to limit abuse and keep the service working; the access code you type is sent to us only to check it and is not kept (without it we can\'t show you the note); and each share keeps simple counters while it exists, including: the wrong codes entered, since the last unlock and over the share\'s whole life (a correct code does not reset them), the code entries made in the current hour, and how many times the person who shared it has unlocked the code \u2014 we use none of this for analytics, advertising, or profiling, we don\'t set cookies, and nothing here is used to track you across other sites or pages. Questions: support@patientscribe.com.au. Full policy: patientscribe.com.au/privacy-policy.',
+    'The encrypted note is stored in Australia and sent from there to your browser. Neither PatientScribe Pty Ltd nor DigiFrontiers, which runs the servers, can decrypt stored share content under our normal, published viewer protocol. Anyone with the link and the code can open the note while the link works.\n\nThe web page itself, without the note, comes from the United States. To deliver it, Amazon Web Services handles your internet (IP) address there.\n\nWhen you enter the code or turn the link off, our servers in Australia log your IP address, the time and the result. We also count code attempts. We use these to run the service and limit misuse. We check the code without storing it. Without the code, we can\'t show you the note.\n\nQuestions: support@patientscribe.com.au. Our privacy policy covers access to your information, corrections and complaints: patientscribe.com.au/privacy-policy.',
     'the notice\'s pieces no longer make the notice they are a split of',
   );
 
@@ -1542,7 +1543,7 @@ test('the stylesheet the viewer ships is the stylesheet that was reviewed', () =
   const stylesheet = readFileSync(fileURLToPath(new URL('../../site/css/viewer.css', import.meta.url)));
   assert.equal(
     createHash('sha256').update(stylesheet).digest('hex'),
-    '84888f9571a827539ec32196c6838e1fc7580ae12e8c1905af600c4432d43f98',
+    '4a7fc3a74e68f9f6da9ee783b9aba815943d85e85d6d33f917304cb0ce247bc4',
     'the served stylesheet is not the one this pin was computed from — if the change was deliberate, ' +
       'the new value goes here in the same change that makes it',
   );
